@@ -54,12 +54,41 @@ const PUBLISHER = {
 };
 
 // ---------- one shared page frame ----------
+// Hand-written short titles for pages whose question is too long for Google (60 letters)
+const SHORT_TITLES = {
+  'help/someone-is-using-my-photos/index.html': 'Someone made a fake account with my photos: what to do',
+  'is-it-real/account-for-rent/index.html': 'Someone wants to pay to use my bank account. Is it okay?',
+  'is-it-real/bank-account-blocked-sms/index.html': 'Is the "your account has been blocked" bank SMS real?',
+  'is-it-real/delivery-fee-package/index.html': 'Is the "pay delivery fee for your package" message real?',
+  'is-it-real/nysc-posting-change/index.html': 'Can someone change my NYSC posting or admission for money?',
+  'is-it-real/prophet-or-pastor-request/index.html': 'A stranger "pastor" or "alhaji" wants money. Is it real?',
+  'is-it-real/remote-access-app/index.html': 'Someone wants me to install an app to "help". Should I?',
+  'is-it-real/romance-gift-at-customs/index.html': 'My online friend\'s gift is stuck at customs. Is it real?',
+  'is-it-real/sim-swap-call/index.html': 'A "network" caller asked for my code. Is it real?',
+  'is-it-real/tech-support-popup/index.html': 'A pop-up says my phone has a virus. Is it real?',
+  'is-it-real/visa-and-travel-agent/index.html': 'Is a "guaranteed visa or job abroad" agent real?',
+  'is-it-real/whatsapp-friend-needs-money/index.html': 'My friend on WhatsApp urgently needs money. Is it them?',
+  'is-it-real/wrong-transfer-refund/index.html': 'Someone sent me money "by mistake" and wants it back',
+  'is-it-real/you-won-a-promo/index.html': 'I won a promo I never entered. Is it real?',
+  'signs/identity/index.html': 'Warning sign: "It\'s me, new number" or a fake official',
+  'widget/index.html': 'Free scam checker for your website | Scam Shield',
+  'is-it-real/admission-list-fee/index.html': 'Admission message asking for an acceptance fee: real?',
+  'is-it-real/business-package-recruiting/index.html': 'Is "buy a starter package and bring 3 people" real?',
+  'is-it-real/electricity-meter-token/index.html': 'Cheap prepaid meter tokens or a free meter: is it real?',
+  'is-it-real/nin-linking-message/index.html': 'Is "link your NIN or your SIM will be blocked" real?',
+  'is-it-real/qr-code-payment/index.html': 'Is it safe to scan a QR code to "receive" money?',
+  'is-it-real/sextortion-threat/index.html': 'Someone threatens to share my private pictures: what to do'
+};
+
 function page({ rel, title, description, h1, crumbs, body, schema }) {
   const url = URL_ + '/' + rel.replace(/index\.html$/, '');
-  // Google cuts long titles, so keep them under about 70 letters
-  if (title.length > 70) title = title.replace(/ \| Scam Shield$/, '');
-  if (title.length > 70) title = title.replace(/[:?].*$/, m => m[0] === '?' ? '?' : '');
-  for (let n = 68; esc(title).length > 70 && n > 30; n -= 4) title = title.replace(/…$/, '').slice(0, n).replace(/\s\S*$/, '') + '…';
+  if (SHORT_TITLES[rel]) title = SHORT_TITLES[rel];
+  // Google cuts long titles, so keep them to 60 letters or fewer
+  if (title.length > 60) title = title.replace(/ \| Scam Shield$/, '');
+  if (title.length > 60 && title.indexOf('? ') >= 20) title = title.slice(0, title.indexOf('? ') + 1);
+  if (title.length > 60 && title.lastIndexOf(': ') >= 20) title = title.slice(0, title.lastIndexOf(': '));
+  if (title.length > 60) title = title.replace(/^Scam warning sign: /, 'Warning sign: ');
+  for (let n = 58; title.length > 60 && n > 30; n -= 4) title = title.replace(/…$/, '').slice(0, n).replace(/\s\S*$/, '') + '…';
   const graph = [PUBLISHER, {
     '@type': 'BreadcrumbList',
     itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c[0], item: URL_ + c[1] }))
@@ -82,6 +111,9 @@ function page({ rel, title, description, h1, crumbs, body, schema }) {
 <meta property="og:image" content="${URL_}/images/og-image.png">
 <meta property="og:locale" content="en_NG">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${URL_}/images/og-image.png">
 <link rel="icon" href="/images/logo.svg">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/css/style.css">
@@ -101,7 +133,7 @@ ${body}
   <p class="updated">Written by students of the ${esc(SITE.publisher)}. Last updated <time datetime="${TODAY}">${TODAY}</time>. All example messages are made up for learning.</p>
 </main>
 <footer class="foot">
-  <p class="footlinks"><a href="/is-it-real/">Is it real?</a> · <a href="/help/">Help now</a> · <a href="/scams/">Scam guides</a> · <a href="/on/">By app</a> · <a href="/for/">By person</a> · <a href="/signs/">Warning signs</a> · <a href="/meaning/">Words to know</a> · <a href="/radar/">Scam Radar</a> · <a href="/widget/">For your website</a> · <a href="/faq/">FAQ</a></p>
+  <p class="footlinks"><a href="/is-it-real/">Is it real?</a> · <a href="/help/">Help now</a> · <a href="/scams/">Scam guides</a> · <a href="/on/">By app</a> · <a href="/for/">By person</a> · <a href="/signs/">Warning signs</a> · <a href="/meaning/">Words to know</a> · <a href="/radar/">Scam Radar</a> · <a href="/widget/">For your website</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About / who built this</a></p>
   <p><b>Scam Shield</b> is an educational awareness tool made by students, not a commercial fraud-detection system.</p>
   <p class="copyright">&copy; ${TODAY.slice(0, 4)} ${esc(SITE.publisher)}</p>
 </footer>
@@ -185,20 +217,71 @@ write('scams/index.html', page({
 pages.push({ loc: '/scams/', pri: '0.9' });
 
 // ---------- /faq/ ----------
+// The questions real people in Nigeria type into Google first (AEO)
+const NG_FAQ = [
+  { q: 'How do I know if a bank alert is fake?', link: '/is-it-real/fake-credit-alert/',
+    a: 'Do not trust the SMS or the screenshot. Open your bank app, dial your bank USSD code or check at an ATM and look at your real balance. If the money is not in your balance, it has not arrived. Fake alerts can copy the bank name and look exactly like real ones, so never release goods or cash until the balance shows the money.' },
+  { q: 'Is the "update your BVN or your account will be blocked" SMS real?', link: '/is-it-real/bvn-update-message/',
+    a: 'No. Banks do not ask you to update your BVN through a link, a call or a WhatsApp chat. If you are worried, call the number on the back of your card or visit your bank branch. Never type your BVN, PIN, OTP or password on a page someone sent you.' },
+  { q: 'Someone sent money to my account by mistake and wants it back. What do I do?', link: '/is-it-real/wrong-transfer-refund/',
+    a: 'Do not send money back yourself. First check your real balance, because the "transfer" may be a fake alert. If real money came in, tell your bank and let the bank reverse it. Sending it on yourself can make you part of a fraud.' },
+  { q: 'A friend on WhatsApp says they have a new number and urgently need money. Is it them?', link: '/is-it-real/whatsapp-friend-needs-money/',
+    a: 'Be careful. Call the friend on their old number or ask a question only the real person would know. Scammers copy profile photos and names. If they refuse to talk on a voice or video call, do not send money.' },
+  { q: 'Is a job that asks me to pay a registration or training fee real?', link: '/scams/job/',
+    a: 'Real employers pay you; they do not ask you to pay to get the job. A fee for "forms", "training", "uniform" or "processing" before you start is a common warning sign of a fake job.' },
+  { q: 'Is the FG grant, free data or N-Power link on WhatsApp real?', link: '/is-it-real/fg-grant-message/',
+    a: 'Treat it as fake until you check it on the official government website or official social media pages. Links that ask you to share with 10 groups, enter your BVN or pay a small fee to "receive" a grant are scams.' },
+  { q: 'I shared my OTP with someone. What should I do now?', link: '/help/i-shared-my-otp/',
+    a: 'Act fast. Call your bank straight away using the number on your card or in the official app and ask them to block your account or card. Then change your passwords and PIN, and tell a trusted adult.' },
+  { q: 'How can I check if an online vendor on Instagram or WhatsApp is real?', link: '/scams/shopping/',
+    a: 'Look for reviews outside their own page, ask for a live video of the item, and prefer pay on delivery or meeting in a safe public place. Be careful if the price is far too cheap, if they rush you, or if they refuse any option except paying first.' },
+  { q: 'Is an investment that promises to double my money real?', link: '/scams/invest/',
+    a: 'Promises of big, quick or "guaranteed" profits are a strong warning sign. Real investments can lose money. Ask a trusted adult, and check that the company is registered with the Securities and Exchange Commission (SEC) Nigeria before paying anything.' },
+  { q: 'Where can I report a scam in Nigeria?', link: '/help/i-sent-money-to-a-scammer/',
+    a: 'If money was taken, call your bank first, because speed matters. You can also report to the police and to the EFCC through its official website, and report the scammer account inside the app (WhatsApp, Instagram, Facebook or TikTok) so it can be blocked.' }
+];
 write('faq/index.html', page({
   rel: 'faq/index.html',
-  title: `Scam questions and answers for students (${D.QA.length} answers) | Scam Shield`,
+  title: `Scam questions and answers (${D.QA.length + NG_FAQ.length}) | Scam Shield`,
   description: 'Clear answers to what students ask about scams: OTPs, phishing links, fake jobs, fake alerts and what to do after clicking a scam link.',
   h1: 'Scam questions and answers',
   crumbs: [['Home', '/'], ['FAQ', '/faq/']],
   body: `
   <p class="answer-box"><b>Quick answer:</b> If a message rushes you, asks for money first, or asks for your PIN, OTP, password or BVN, treat it as a scam until a trusted adult helps you check it.</p>
+  <h2>Questions people in Nigeria ask most</h2>
+  ${NG_FAQ.map(x => `<div class="faq-item"><h3>${esc(x.q)}</h3><p>${esc(x.a)} <a href="${x.link}">Read more</a>.</p></div>`).join('')}
+  <h2>More questions and answers</h2>
   ${D.QA.map(x => `<div class="faq-item"><h3>${esc(x.q)}</h3><p>${esc(x.a)}</p></div>`).join('')}
   <p>Still have a question? <a href="/#ask">Ask the Scam Shield tutor</a>.</p>
   ${ctas}`,
-  schema: [{ '@type': 'FAQPage', mainEntity: D.QA.map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }]
+  schema: [{ '@type': 'FAQPage', mainEntity: NG_FAQ.concat(D.QA).map(x => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }]
 }));
 pages.push({ loc: '/faq/', pri: '0.8' });
+
+// ---------- /about/ (who built this) ----------
+write('about/index.html', page({
+  rel: 'about/index.html',
+  title: 'About Scam Shield and who built it | Scam Shield',
+  description: 'Scam Shield was built by students of the ByteBusters coding club at Yewa College, Ilaro, Ogun State, a programme of Odu\'a Investment Foundation.',
+  h1: 'About Scam Shield: who built this',
+  crumbs: [['Home', '/'], ['About', '/about/']],
+  body: `
+  <p class="answer-box"><b>In short:</b> Scam Shield is a free website made by secondary school students in the ByteBusters coding club at Yewa College, Ilaro, Ogun State, Nigeria. ByteBusters is run by ${esc(SITE.parent)}.</p>
+  <h2>Why we built it</h2>
+  <p>Many people around us, including parents, traders and students, get fake alerts, fake job offers and "your account will be blocked" messages. We wanted one simple place where anyone can learn the warning signs, practise spotting them and check a message before they reply or pay.</p>
+  <h2>Who built it</h2>
+  <p>A team of students at the Yewa College ByteBusters centre planned the pages, wrote the guides in simple English, made the example messages and coded the website, with guidance from the ByteBusters Centre Lead. We learned HTML, CSS, JavaScript, how websites are put online with Vercel, and how search engines read pages.</p>
+  <h2>What Scam Shield is, and is not</h2>
+  <ul>
+    <li>It is a free learning and awareness tool. No sign-up is needed to read the guides.</li>
+    <li>It is <b>not</b> a bank, the police or a commercial fraud-detection system. Its checker can be wrong, so always confirm with your bank or a trusted adult.</li>
+    <li>All example messages, names, numbers and links on the site are made up for learning.</li>
+  </ul>
+  <p>Have a question? Read the <a href="/faq/">questions and answers</a> or go back to the <a href="/">home page</a>.</p>
+  ${ctas}`,
+  schema: [{ '@type': 'AboutPage', name: 'About Scam Shield', url: URL_ + '/about/', about: { '@id': URL_ + '/#app' }, publisher: { '@id': URL_ + '/#org' } }]
+}));
+pages.push({ loc: '/about/', pri: '0.5' });
 
 // ---------- the Scam Library (version 3): tools/library.js ----------
 global.window = undefined;
@@ -268,11 +351,21 @@ ${LIB.L.TERMS.map(n => `- [${n[1]}](${URL_}/meaning/${n[0]}/): ${n[2]}`).join('\
 - [Free checker for other websites](${URL_}/widget/)
 
 ## Help
-- [Scam questions and answers](${URL_}/faq/): ${D.QA.length} short answers for students
+- [Scam questions and answers](${URL_}/faq/): ${D.QA.length + NG_FAQ.length} short answers, starting with what people in Nigeria ask most
+- [About / who built this](${URL_}/about/): made by ByteBusters students at Yewa College, Ilaro (${SITE.parent})
+- [Full text for AI assistants](${URL_}/llms-full.txt)
 - [Check a message](${URL_}/#verify): paste a suspicious message to see its warning signs
 - [Practise: Spot It](${URL_}/#spot): click the red flags in made-up messages
 - [Quiz](${URL_}/#quiz): 10 random questions from a bank of ${D.QUIZ.length}
 `);
+
+// ---------- llms-full.txt (GEO): the summary plus every answer in full ----------
+write('llms-full.txt', fs.readFileSync(path.join(ROOT, 'llms.txt'), 'utf8') + `
+## About
+Scam Shield was built by students of the ByteBusters coding club at Yewa College, Ilaro, Ogun State, Nigeria, with guidance from the ByteBusters Centre Lead. ByteBusters is a programme of ${SITE.parent}. Free to use, no sign-up needed to read the guides. About page: ${URL_}/about/
+
+## All questions and answers (also at ${URL_}/faq/)
+${NG_FAQ.concat(D.QA).map(x => `### ${x.q}\n${x.a}\n`).join('\n')}`);
 
 // ---------- keep index.html pointing at the same address ----------
 const indexFile = path.join(ROOT, 'index.html');

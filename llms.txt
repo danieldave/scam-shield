@@ -106,7 +106,9 @@ Key facts:
 - [Free checker for other websites](https://scam-shield-blond.vercel.app/widget/)
 
 ## Help
-- [Scam questions and answers](https://scam-shield-blond.vercel.app/faq/): 24 short answers for students
+- [Scam questions and answers](https://scam-shield-blond.vercel.app/faq/): 34 short answers, starting with what people in Nigeria ask most
+- [About / who built this](https://scam-shield-blond.vercel.app/about/): made by ByteBusters students at Yewa College, Ilaro (Odu'a Investment Foundation)
+- [Full text for AI assistants](https://scam-shield-blond.vercel.app/llms-full.txt)
 - [Check a message](https://scam-shield-blond.vercel.app/#verify): paste a suspicious message to see its warning signs
 - [Practise: Spot It](https://scam-shield-blond.vercel.app/#spot): click the red flags in made-up messages
 - [Quiz](https://scam-shield-blond.vercel.app/#quiz): 10 random questions from a bank of 55

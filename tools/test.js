@@ -106,12 +106,13 @@ global.fetch = async (url) => {
 
   console.log('SEO / AEO / GEO pages');
   const DIRS = ['scams', 'is-it-real', 'help', 'on', 'for', 'meaning', 'signs'];
-  const htmls = ['index.html', 'faq/index.html', 'radar/index.html', 'widget/index.html', 'drill/index.html',
+  const htmls = ['index.html', 'faq/index.html', 'about/index.html', 'radar/index.html', 'widget/index.html', 'drill/index.html',
     ...DIRS.flatMap(dir => [`${dir}/index.html`, ...fs.readdirSync(path.join(ROOT, dir)).filter(d => !d.includes('.')).map(d => `${dir}/${d}/index.html`)])];
   for (const f of htmls) {
     await ok(f + ': title, description, canonical, one h1, valid JSON-LD', () => {
       const h = fs.readFileSync(path.join(ROOT, f), 'utf8');
-      assert.ok(/<title>.{10,72}<\/title>/.test(h), 'title 10-72 characters');
+      const title = ((h.match(/<title>([^<]*)<\/title>/) || [])[1] || '').replace(/&#39;|&amp;|&quot;|&lt;|&gt;/g, 'x');
+      assert.ok(title.length >= 10 && title.length <= 60, 'title 10-60 characters (' + title.length + ')');
       const desc = ((h.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '').replace(/&#39;|&amp;|&quot;/g, 'x');
       assert.ok(desc.length >= 50 && desc.length <= 165, 'description 50-165 characters (' + desc.length + ')');
       assert.ok(h.includes('rel="canonical"'), 'canonical');
