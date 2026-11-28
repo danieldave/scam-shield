@@ -419,3 +419,10 @@ mark { background: #FFD3D5; color: inherit; border-radius: 4px; padding: 0 2px; 
 .simple-top .topnav { display: flex; flex-wrap: wrap; gap: 4px 14px; }
 @media (max-width: 860px) { .simple-top { flex-wrap: wrap; height: auto; padding-bottom: 8px; } .simple-top .topnav { display: flex !important; width: 100%; overflow-x: auto; flex-wrap: nowrap; gap: 4px; }
   .simple-top .topnav a { font-size: 14px !important; padding: 6px 10px !important; background: rgba(255,255,255,.1); border-radius: 999px; } }
+
+/* Reflow (WCAG 1.4.4 / 1.4.10): the header wraps instead of pushing buttons off-screen
+   on small phones or when a visitor enlarges the text. */
+.topbar { flex-wrap: wrap; row-gap: 8px; }
+.topnav { flex-wrap: wrap; min-width: 0; }
+.brand { min-width: 0; }
+@media (max-width: 380px) { .topbar { gap: 6px; padding-left: 12px; padding-right: 12px; } .points { padding-left: 8px; padding-right: 8px; } .brand b { font-size: 17px; } }

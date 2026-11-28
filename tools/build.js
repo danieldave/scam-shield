@@ -137,6 +137,7 @@ ${body}
   <p><b>Scam Shield</b> is an educational awareness tool made by students, not a commercial fraud-detection system.</p>
   <p class="copyright">&copy; ${TODAY.slice(0, 4)} ${esc(SITE.publisher)}</p>
 </footer>
+<script src="/a11y.js" defer></script>
 </body>
 </html>
 `;

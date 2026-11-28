@@ -5,7 +5,7 @@
   "description": "Scam Shield: student-built digital-safety website with an offline scam checker, AI second opinion and SEO/AEO/GEO guide pages.",
   "scripts": {
     "build:pages": "node tools/build.js",
-    "test": "node tools/test.js",
+    "test": "node tools/test.js && node tools/test-a11y.js",
     "dev": "node tools/dev.js",
     "dev:mock": "MOCK=1 node tools/dev.js"
   },
