@@ -92,3 +92,10 @@ Scam Shield is an educational tool made by students, not a commercial fraud-dete
 
 ## Scam Drill (`/drill/`)
 A 10-message game: six scams and four safe messages in random order, taken from the blind-spot test list. After each answer the site's own checker shows the warning signs it found. Ends with a score, a rank and a "challenge a friend" share button. Runs on the phone; nothing is sent or saved.
+
+## New: Check a message, Warn my family, Read aloud (`/check/`)
+Built by the ByteBusters team at Yewa College. Listed in kid-friendly words at `/whats-new/`.
+- **Check a message** (`js/check-rules.js`): our 13 warning signs plus hidden short links, strange addresses, spelling tricks ("acc0unt"), payment into a person's account, bank/EFCC/CBN/employer names, jobs or loans with a fee first and LOUD CAPITALS. Same cut-offs as Verify: 6+ points HIGH, 3+ MEDIUM. Runs only on the phone; the page carries `Content-Security-Policy: connect-src 'none'` so it cannot send anything.
+- **Warn my family** (`js/check.js`): a 1080×1350 PNG card and a WhatsApp text about the *kind* of scam. The person's own message is left out unless they tick the box (numbers and emails hidden).
+- **Read aloud** in English or Nigerian Pidgin, with the phone's own voice (speechSynthesis).
+- Pages are made by `tools/build-library.js`; tests are in `tools/test.js` ("Check a message").

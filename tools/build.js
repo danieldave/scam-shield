@@ -123,7 +123,7 @@ function page({ rel, title, description, h1, crumbs, body, schema }) {
 <header class="topbar simple-top">
   <a class="brand" href="/" aria-label="Scam Shield home"><img src="/images/logo.svg" alt="" width="40" height="40"><span><b>Scam Shield</b><small>Think · Spot · Stay Safe</small></span></a>
   <nav class="topnav" aria-label="Main">
-    <a href="/is-it-real/">Is it real?</a><a href="/help/">Help now</a><a href="/scams/">Scam guides</a><a href="/radar/">Radar</a><a href="/#verify">Check a message</a>
+    <a href="/is-it-real/">Is it real?</a><a href="/help/">Help now</a><a href="/scams/">Scam guides</a><a href="/radar/">Radar</a><a href="/check/">Check a message</a>
   </nav>
 </header>
 <main class="guide">
@@ -133,7 +133,7 @@ ${body}
   <p class="updated">Written by students of the ${esc(SITE.publisher)}. Last updated <time datetime="${TODAY}">${TODAY}</time>. All example messages are made up for learning.</p>
 </main>
 <footer class="foot">
-  <p class="footlinks"><a href="/is-it-real/">Is it real?</a> · <a href="/help/">Help now</a> · <a href="/scams/">Scam guides</a> · <a href="/on/">By app</a> · <a href="/for/">By person</a> · <a href="/signs/">Warning signs</a> · <a href="/meaning/">Words to know</a> · <a href="/radar/">Scam Radar</a> · <a href="/widget/">For your website</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About / who built this</a></p>
+  <p class="footlinks"><a href="/is-it-real/">Is it real?</a> · <a href="/help/">Help now</a> · <a href="/scams/">Scam guides</a> · <a href="/on/">By app</a> · <a href="/for/">By person</a> · <a href="/signs/">Warning signs</a> · <a href="/meaning/">Words to know</a> · <a href="/check/">Check a message</a> · <a href="/radar/">Scam Radar</a> · <a href="/widget/">For your website</a> · <a href="/whats-new/">What's new</a> · <a href="/faq/">FAQ</a> · <a href="/about/">About / who built this</a></p>
   <p><b>Scam Shield</b> is an educational awareness tool made by students, not a commercial fraud-detection system.</p>
   <p class="copyright">&copy; ${TODAY.slice(0, 4)} ${esc(SITE.publisher)}</p>
 </footer>
@@ -354,7 +354,8 @@ ${LIB.L.TERMS.map(n => `- [${n[1]}](${URL_}/meaning/${n[0]}/): ${n[2]}`).join('\
 - [Scam questions and answers](${URL_}/faq/): ${D.QA.length + NG_FAQ.length} short answers, starting with what people in Nigeria ask most
 - [About / who built this](${URL_}/about/): made by ByteBusters students at Yewa College, Ilaro (${SITE.parent})
 - [Full text for AI assistants](${URL_}/llms-full.txt)
-- [Check a message](${URL_}/#verify): paste a suspicious message to see its warning signs
+- [Check a message, offline](${URL_}/check/): paste a suspicious message to see its risk level, red flags and what to do; it never leaves the phone; read aloud in English or Pidgin; make a "warn my family" card
+- [What's new](${URL_}/whats-new/): the latest tools added by the ByteBusters team at Yewa College
 - [Practise: Spot It](${URL_}/#spot): click the red flags in made-up messages
 - [Quiz](${URL_}/#quiz): 10 random questions from a bank of ${D.QUIZ.length}
 `);

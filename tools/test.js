@@ -104,9 +104,53 @@ global.fetch = async (url) => {
     ctx.D.SPOT_EXAMPLES.filter(e => !e.scam).forEach(e => { const t = e.parts.map(p => p.t).join(''); assert.strictEqual(level(t), 'low', 'false alarm: ' + t.slice(0, 60)); });
   });
 
+  console.log('Check a message (js/check-rules.js)');
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/check-rules.js'), 'utf8'), ctx);
+  const C = t => ctx.ScamCheck.analyse(t, ctx.D.RED_FLAGS);
+  const cids = t => C(t).flags.map(f => f.id);
+  await ok('hidden short links and strange addresses are caught', () => {
+    assert.ok(cids('Verify now at bit.ly/3xYz to keep your account').includes('shortlink'));
+    assert.ok(cids('Claim at http://192.168.4.20/claim today').includes('oddlink'));
+    assert.ok(cids('Login at kudi-secure-verify.xyz').includes('oddlink'));
+  });
+  await ok('spelling tricks ("acc0unt", "Costumer") are caught', () => {
+    const f = C('Dear Costumer, your acc0unt is on hold.').flags.find(x => x.id === 'spelling');
+    assert.ok(f && f.hits.includes('acc0unt') && f.hits.includes('costumer'));
+  });
+  await ok('paying into a person\'s account is caught', () => assert.ok(cids('Pay N20,000 into this account 0123456789, account name John.').includes('personal')));
+  await ok('EFCC / bank names and job-or-loan fees are caught', () => {
+    assert.ok(cids('This is the EFCC. Pay a fine today.').some(id => id === 'identity' || id === 'official'));
+    assert.ok(cids('Instant loan approved. Pay processing fee first.').includes('jobloan'));
+  });
+  await ok('an OTP + short link scam is HIGH; normal family and bank messages stay LOW', () => {
+    assert.strictEqual(C('URGENT: your account is blocked. Enter your OTP at bit.ly/fix-acct now.').level, 'high');
+    assert.strictEqual(C('Hi Mum, I will be home by 6pm. Please keep some rice for me.').level, 'low');
+    assert.strictEqual(C('Your OTP is 482913. Do not share this code with anyone. We will never ask for it.').level, 'low');
+  });
+  await ok('every made-up scam example is MEDIUM or HIGH, every safe example LOW', () => {
+    [].concat(...ctx.D.SCAM_TYPES.map(t => t.examples), ctx.D.SPOT_EXAMPLES.filter(e => e.scam).map(e => e.parts.map(p => p.t).join(''))).forEach(t => assert.notStrictEqual(C(t).level, 'low', t.slice(0, 50)));
+    ctx.D.SPOT_EXAMPLES.filter(e => !e.scam).forEach(e => assert.strictEqual(C(e.parts.map(p => p.t).join('')).level, 'low'));
+  });
+  await ok('every red flag and next step has English AND Pidgin words', () => {
+    const ids = ctx.D.RED_FLAGS.map(f => f.id).concat(['shortlink', 'oddlink', 'spelling', 'personal', 'official', 'jobloan', 'shouting']);
+    ids.forEach(id => ['en', 'pcm'].forEach(l => assert.ok(ctx.ScamCheck.INFO[id][l][0] && ctx.ScamCheck.INFO[id][l][1], id + ' ' + l)));
+    ['high', 'medium', 'low'].forEach(lv => assert.strictEqual(ctx.ScamCheck.NEXT.en[lv].length, ctx.ScamCheck.NEXT.pcm[lv].length));
+  });
+  await ok('the share card hides phone numbers and emails', () => {
+    const h = ctx.ScamCheck.hidePrivate('Call 08031234567 or mail me@x.com');
+    assert.ok(!h.includes('0803') && !h.includes('me@x.com'));
+  });
+  await ok('the check page can never send the message (no fetch, CSP connect-src none)', () => {
+    const page = fs.readFileSync(path.join(ROOT, 'check/index.html'), 'utf8');
+    assert.ok(page.includes(`content="connect-src 'none'"`));
+    ['js/check.js', 'js/check-rules.js'].forEach(f => assert.ok(!/fetch\(|XMLHttpRequest|sendBeacon|ScamRadar/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')), f));
+    assert.ok(!page.includes('config.js') && !page.includes('app.js') && !page.includes('radar.js'));
+  });
+  await ok("the What's new page credits the ByteBusters team at Yewa College", () => assert.ok(fs.readFileSync(path.join(ROOT, 'whats-new/index.html'), 'utf8').includes('the ByteBusters team at Yewa College')));
+
   console.log('SEO / AEO / GEO pages');
   const DIRS = ['scams', 'is-it-real', 'help', 'on', 'for', 'meaning', 'signs'];
-  const htmls = ['index.html', 'faq/index.html', 'about/index.html', 'radar/index.html', 'widget/index.html', 'drill/index.html',
+  const htmls = ['index.html', 'faq/index.html', 'about/index.html', 'radar/index.html', 'widget/index.html', 'drill/index.html', 'check/index.html', 'whats-new/index.html',
     ...DIRS.flatMap(dir => [`${dir}/index.html`, ...fs.readdirSync(path.join(ROOT, dir)).filter(d => !d.includes('.')).map(d => `${dir}/${d}/index.html`)])];
   for (const f of htmls) {
     await ok(f + ': title, description, canonical, one h1, valid JSON-LD', () => {

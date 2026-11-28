@@ -233,6 +233,90 @@ module.exports = function ({ page, write, esc, D, URL_, pages, ctas, doSteps, GU
   }));
   pages.push({ loc: '/drill/', pri: '0.8' });
 
+  // ---------- /check/ : Check a message (offline), Warn my family, read aloud ----------
+  // This page NEVER sends the message anywhere. The extra Content-Security-Policy line
+  // (connect-src 'none') makes the browser block every network request from the page.
+  write('check/index.html', page({
+    rel: 'check/index.html', title: 'Check a message for scams, offline | Scam Shield',
+    description: 'Paste a suspicious SMS, WhatsApp or email and see its scam risk and red flags at once. Works offline: the message never leaves your phone.',
+    h1: 'Check a message: is it a scam?', crumbs: [['Home', '/'], ['Check a message', '/check/']],
+    body: `
+  <p class="answer-box"><b>How it works:</b> paste the message, tap <b>Check this message</b>, and you get a risk level (low, medium or high), the exact red flags we found and what to do next. It all happens <b>on your phone</b>: the message is never sent anywhere, not even to us.</p>
+  <div class="chk-lang" role="group" aria-label="Language for the result">
+    <span class="chk-lang-label">Result language:</span>
+    <button type="button" class="btn ghost small" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="btn ghost small" data-lang="pcm" aria-pressed="false">Pidgin</button>
+  </div>
+  <div class="card chk-in">
+    <label for="chkText"><b>Paste the message here</b> <small>(SMS, WhatsApp, Telegram, email or social media)</small></label>
+    <textarea id="chkText" rows="7" maxlength="3000" placeholder="e.g. Your account will be blocked. Click the link and enter your OTP…" autocomplete="off" spellcheck="false"></textarea>
+    <div class="row chk-row">
+      <button class="btn" id="chkBtn" type="button">Check this message</button>
+      <button class="btn ghost" id="chkSample" type="button">Try an example</button>
+      <button class="btn ghost" id="chkClear" type="button">Clear</button>
+    </div>
+    <p class="note">🔒 Private: the check runs on this phone, even with no data. Nothing is saved or sent.</p>
+  </div>
+  <div id="chkResult" aria-live="polite"></div>
+  <section class="card chk-share" id="chkShare" hidden aria-labelledby="chkShareTitle">
+    <h2 id="chkShareTitle" class="chk-h">📣 Warn my family</h2>
+    <p>Make a picture card and a WhatsApp message that explain this <b>kind</b> of scam. Your own message is <b>not</b> included unless you tick the box.</p>
+    <label class="chk-tick"><input type="checkbox" id="chkInclude"> Include my message on the card (phone numbers and emails are hidden, but remove names first)</label>
+    <canvas id="chkCanvas" width="1080" height="1350" role="img" aria-label="Preview of the scam warning picture card"></canvas>
+    <div class="row chk-row">
+      <button class="btn" id="chkSharePic" type="button">Share the picture</button>
+      <button class="btn ghost" id="chkDownload" type="button">Save the picture</button>
+      <button class="btn ghost" id="chkWhatsApp" type="button">Send WhatsApp text</button>
+      <button class="btn ghost" id="chkCopy" type="button">Copy the text</button>
+    </div>
+    <label class="visually-hidden" for="chkWaPreview">WhatsApp text</label><textarea id="chkWaPreview" rows="6" hidden readonly></textarea>
+    <p class="note" id="chkShareNote" aria-live="polite"></p>
+  </section>
+  <section class="card chk-tips" aria-labelledby="chkTipsTitle">
+    <h2 id="chkTipsTitle" class="chk-h">Quick tips</h2>
+    <ul class="ticks-plain" id="chkTips"></ul>
+    <div class="row chk-row"><button class="btn ghost" id="chkTipsRead" type="button" aria-pressed="false">🔊 Read aloud</button><button class="btn ghost" id="chkTipsStop" type="button" hidden>⏹ Stop</button></div>
+    <p class="note" id="chkNoVoice" hidden>Read-aloud is not available in this browser. Try Chrome on Android.</p>
+  </section>
+  <h2>What the checker looks for</h2>
+  <p>Our <a href="/signs/">13 warning signs</a>, plus hidden short links (like bit.ly), strange web addresses, spelling tricks (like "acc0unt"), payment into a person's account, the names of banks, EFCC, CBN or employers, jobs and loans that want a fee first, and LOUD capital letters.</p>
+  <p class="note">Scam Shield is a learning tool made by students. It can miss new scams and it can be wrong. If money or codes are involved, call your bank on the number on your card.</p>
+  ${ctas}
+  <style>.chk-lang{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 10px}.chk-lang-label{font-weight:700;color:var(--navy)}.chk-lang .btn{min-height:44px;min-width:88px}.chk-lang .btn[aria-pressed="true"]{background:var(--blue);color:#fff}
+  .chk-in textarea{min-height:150px;font-size:16px}.chk-row{margin:12px 0 4px}.chk-row .btn{min-height:48px}.chk-in{margin-bottom:16px}
+  .chk-out{margin-top:6px}.chk-out.chk-high{border:3px solid var(--red)}.chk-out.chk-medium{border:3px solid var(--amber)}.chk-out.chk-low{border:3px solid var(--green)}
+  .chk-h{font-size:20px;color:var(--navy);margin:18px 0 8px}.guide .chk-h{margin-top:18px}.chk-next{padding-left:22px}.chk-next li{margin:6px 0}
+  .chk-empty{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--muted)}
+  .chk-tick{display:flex;gap:10px;align-items:flex-start;background:var(--sky2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;min-height:48px;cursor:pointer}.chk-tick input{width:22px;height:22px;flex:none;margin-top:2px}
+  .chk-share canvas{display:block;width:100%;max-width:360px;height:auto;margin:12px 0;border-radius:14px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .ticks-plain{padding-left:20px}.ticks-plain li{margin:6px 0}.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .btn[aria-pressed="true"]#chkRead,.btn[aria-pressed="true"]#chkTipsRead{background:var(--navy);border-color:var(--navy);color:#fff}</style>
+  <script src="/js/data.js"></script><script src="/js/checker.js"></script><script src="/js/check-rules.js"></script><script src="/js/check.js"></script>`,
+    schema: [{ '@type': 'WebApplication', name: 'Scam Shield message checker (offline)', applicationCategory: 'SecurityApplication', operatingSystem: 'Any (web browser)', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'NGN' }, inLanguage: ['en-NG', 'pcm'], url: URL_ + '/check/', featureList: ['Risk level: low, medium or high', 'Exact red flags with reasons', 'What to do next', 'Read aloud in English or Nigerian Pidgin', 'Warn my family picture card and WhatsApp text', 'Works offline; the message never leaves the phone'] }]
+  }).replace('</head>', `<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">\n</head>`));
+  pages.push({ loc: '/check/', pri: '0.9' });
+
+  // ---------- /whats-new/ : what the ByteBusters team added ----------
+  write('whats-new/index.html', page({
+    rel: 'whats-new/index.html', title: "What's new on Scam Shield: three new tools",
+    description: 'New on Scam Shield: check a message offline, warn your family with a picture card, and hear the result read aloud in English or Pidgin.',
+    h1: "What's new on Scam Shield", crumbs: [['Home', '/'], ["What's new", '/whats-new/']],
+    body: `
+  <p class="answer-box"><b>In short:</b> the ByteBusters team at Yewa College added three new tools. They all work on a cheap phone, they need no account, and the message you check never leaves your phone.</p>
+  <h2>1. Check a message 🔍</h2>
+  <p>Got a strange SMS, WhatsApp or email? Paste it in and the site tells you at once if the risk is <b>low, medium or high</b>. It shows the exact words that look wrong, says <b>why</b> they are a warning sign, and tells you what to do next. It even spots hidden short links, spelling tricks like "acc0unt", and requests to pay into a person's account.</p>
+  <h2>2. Warn my family 📣</h2>
+  <p>After a check, make a picture card or a WhatsApp message that explains the trick, so your parents, aunties and friends know what to look out for. Your own message is left out unless you choose to add it.</p>
+  <h2>3. Read it aloud, in English or Pidgin 🔊</h2>
+  <p>Tap <b>Read aloud</b> and your phone speaks the result and the safety tips. Switch to <b>Pidgin</b> to read and hear them in Nigerian Pidgin. Great for grandparents and anyone who prefers listening.</p>
+  <div class="cta"><a class="btn" href="/check/">Try Check a message</a><a class="btn ghost" href="/drill/">Play the Scam Drill</a></div>
+  <h2>Who made this?</h2>
+  <p>These features were planned, written and tested by <b>the ByteBusters team at Yewa College</b>, Ilaro, Ogun State. We tested every new tool on small phone screens and on a laptop before putting it online.</p>
+  <p>Earlier additions: the <a href="/drill/">Scam Drill</a> game, the <a href="/is-it-real/">Scam Library</a>, the <a href="/radar/">Scam Radar</a> and the <a href="/widget/">checker for other websites</a>.</p>`,
+    schema: [{ '@type': 'WebPage', name: "What's new on Scam Shield", url: URL_ + '/whats-new/', publisher: { '@id': URL_ + '/#org' } }]
+  }));
+  pages.push({ loc: '/whats-new/', pri: '0.5' });
+
   // ---------- /widget/ ----------
   const code = `<iframe src="${URL_}/embed" title="Scam Shield message checker" width="100%" height="560" style="border:0;max-width:520px" loading="lazy"></iframe>`;
   write('widget/index.html', page({
